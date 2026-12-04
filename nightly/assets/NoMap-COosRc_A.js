@@ -1,0 +1,1 @@
+import{U as e}from"./ui-Bv5Enfju.js";import{f as t}from"./i18n-ClvW97_x.js";import{t as n}from"./DialogFrame-CaP0v16Q.js";var r=e();function i({entry:e,title:i,icon:a}){return(0,r.jsx)(n,{dialogKey:e.key,title:i,icon:a,size:`sm`,children:(0,r.jsx)(`p`,{className:`hint`,children:t(`Open or create a map first.`)})})}export{i as t};
