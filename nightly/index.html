@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head><meta name="robots" content="noindex" />
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/nightly/favicon.svg" />
+    <link rel="apple-touch-icon" href="/nightly/icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>scmJS — StarCraft Scenario Editor</title>
+    <!--
+      What a search result or a pasted link shows for the editor itself. A shared map's link
+      (/map/…, /share/…) on scmjs.dev/editor gets its own title, description and picture from
+      the link-previews worker, which takes these out first so a reader sees only the map's.
+    -->
+    <meta
+      name="description"
+      content="A free, open source StarCraft and Brood War map editor that runs in the browser. Opens .scm, .scx and .chk maps and saves maps the game will play."
+    />
+    <meta property="og:site_name" content="scmJS" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="scmJS — a StarCraft: Brood War map editor" />
+    <meta
+      property="og:description"
+      content="A free, open source StarCraft and Brood War map editor that runs in the browser."
+    />
+    <meta property="og:image" content="https://scmjs.dev/images/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!--
+      Preferences ▸ View ▸ Interface size, on the page before anything paints, so the boot
+      splash below and the editor's first frame are already at it (styles/size.css keys on
+      the attribute). components/ui/interfaceSize.ts#applyInterfaceSize does the same from
+      then on; keep the two in step (tests/interfaceSize.test.ts runs this script). The key
+      is the hosted nightly's own there (vite.config.ts fills it in).
+    -->
+    <script>
+      (function () {
+        try {
+          var size = JSON.parse(localStorage.getItem("scmjs-nightly.prefs") || "{}").interfaceSize;
+          if (size !== 115 && size !== 130) return;
+          document.documentElement.setAttribute("data-ui-size", String(size));
+          document.documentElement.style.setProperty("--ui-zoom", String(size / 100));
+        } catch (e) {}
+      })();
+    </script>
+    <!--
+      The splash before the splash. This paints as soon as the HTML is parsed — before the
+      stylesheet arrives, before the ~1 MB module bundle evaluates, before React mounts — and
+      that is what decides how soon the desktop window appears at all: `desktop/main.ts` keeps
+      it hidden until the renderer's first paint, so without this the whole launch is a blank
+      screen until React's first commit.
+
+      It is deliberately self-contained: its own class names and every value inline, so it
+      owes nothing to `styles/splash.css` (which in `npm run dev` does not exist until the
+      bundle runs, and would leave this as unstyled text). The values are copied from there —
+      it is the splash card in its initial state, before the canvas has drawn a frame — so
+      change both together or the handover stops being invisible. `SplashScreen` drops this
+      node in a layout effect the moment it has mounted (`splash/bootSplash.ts`).
+    -->
+    <style>html,body{background:#12151b;height:100%;margin:0}#boot-splash{z-index:300;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;background:#06040e;place-items:center;font-family:Inter,Segoe UI,system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;line-height:1.35;display:grid;position:fixed;inset:0}#boot-splash,#boot-splash *,#boot-splash :before,#boot-splash :after{box-sizing:border-box}#boot-splash .card{aspect-ratio:4/5;background:radial-gradient(at 50% 25%,#ff5fa20f,#0000 60%),radial-gradient(at 80% 90%,#a064f00a,#0000 55%),linear-gradient(#120818,#08040e);border:1px solid #ff5fa226;border-radius:8px;flex-direction:column;width:min(520px,90vmin);display:flex;position:relative;overflow:hidden;box-shadow:0 0 0 1px #000000e6,inset 0 0 0 1px #ff5fa214,0 30px 100px #000000d9,0 0 80px #ff5fa20f}#boot-splash .center{text-align:center;flex-direction:column;flex:1;justify-content:flex-end;align-items:center;padding-bottom:16px;display:flex;position:relative}#boot-splash h1{letter-spacing:.18em;color:#ff5fa2;text-shadow:0 0 30px #ff5fa280,0 0 80px #ff5fa226,0 2px #000000b3;margin:0;padding-left:.18em;font-size:clamp(40px,10vmin,56px);font-weight:800;line-height:1}#boot-splash h1 span{color:#dde2ea}#boot-splash .sub{letter-spacing:.35em;text-transform:uppercase;color:#a064f0;text-shadow:0 0 20px #a064f066;margin-top:10px;padding-left:.35em;font-size:11px}#boot-splash .bottom{color:#99a2b3;background:linear-gradient(#0000,#08040ed9 20%,#08040ef2);padding:0 28px 22px;font-family:Cascadia Mono,JetBrains Mono,ui-monospace,Consolas,Menlo,monospace;font-size:10.5px;position:relative}#boot-splash .log{flex-direction:column;justify-content:flex-end;height:64px;display:flex;overflow:hidden}#boot-splash .log div{color:#ffbedc;font-size:10px;line-height:1.45}#boot-splash .log div:after{content:"▍";color:#ff5fa2;padding-left:.4em;animation:1s step-end infinite boot-blink}@keyframes boot-blink{0%{opacity:1}50%{opacity:0}}#boot-splash .bar{background:#ff5fa21a;border-radius:1px;height:2px;margin-top:10px}#boot-splash .foot{justify-content:space-between;align-items:center;margin-top:10px;font-size:10px;display:flex}#boot-splash .foot .version{letter-spacing:.12em;color:#b43c6e}#boot-splash .foot .author{letter-spacing:.08em;color:#5d6675}:root[data-ui-size] #boot-splash .card{zoom:var(--ui-zoom);width:min(520px, 90vmin / var(--ui-zoom), 72vh / var(--ui-zoom))}#boot-splash .skip{text-align:center;letter-spacing:.1em;color:#5d6675;opacity:.6;margin-top:6px;font-size:9px}</style>
+    <!--
+      Cloudflare Web Analytics: visits and referrers, no cookies. Only on the hosted
+      sites — the same bundle is the release zip, the container image and the desktop app
+      (served from `scmjs://`), and none of those may report, so the switch is the
+      hostname rather than a build flag. A fork on its own domain matches nothing either.
+    -->
+    <script>
+      (function () {
+        var token = {
+          // The site's own token: the editor is a path of it (scmjs.dev/editor/).
+          "scmjs.dev": "4f6f300eb17c49e8b16331e1e96f6b2a",
+          // The address the editor had, for as long as it still serves it.
+          "editor.scmjs.dev": "84b275d150b84a8294f735b811518112",
+          "nightly.editor.scmjs.dev": "3411da8934ed49829502fc55b16ff84b",
+        }[location.hostname];
+        if (!token) return;
+        var s = document.createElement("script");
+        s.defer = true;
+        s.src = "https://static.cloudflareinsights.com/beacon.min.js";
+        s.setAttribute("data-cf-beacon", JSON.stringify({ token: token }));
+        document.head.appendChild(s);
+      })();
+    </script>
+    <!--
+      Our own visit count: the script at /_e.js and the address it sends to are the
+      front-door worker's (scm-js/cloudflare-link-previews), and the numbers are on the
+      scmjs.dev server's /admin page. No cookies and no identifier; the site's privacy page
+      says what is sent. Only on the hosted editor, for the same reason as above (the script
+      checks the host again itself).
+    -->
+    <script>
+      (function () {
+        if (location.hostname !== "scmjs.dev") return;
+        var s = document.createElement("script");
+        s.defer = true;
+        s.src = "/_e.js";
+        document.head.appendChild(s);
+      })();
+    </script>
+    <script type="module" crossorigin src="/nightly/assets/main-CAoOPssF.js"></script>
+    <link rel="modulepreload" crossorigin href="/nightly/assets/rolldown-runtime-C_36Fl_j.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/modulepreload-polyfill-P2Xu9kJm.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/dist-Bwrdi6b6.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/i18n-CmwbYxZN.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/source-BmDHAhKR.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/ui-DwL3tRP8.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/iscript-BK5rNY2D.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/tilesets-BUiZc9nC.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/pluginAtoms-DHR2bUTl.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/circle-check-BmSQPWvq.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/info-sU0oQSmP.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/triangle-alert-vLVUEl68.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/src-B1YdVmzB.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/piecePick-DrVnjre7.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/borrow-egmmZKdk.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/pieces-BctnhQni.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/terrain-bl5b1g04.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/dataSetTerrain-B8gm-eQv.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/startLocations-DkEnqVAK.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/switches-CmdCW2En.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/cuwp-BAXrXcOZ.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/strings-Bhwiad59.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/exchange-Drt63F-M.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/textColors-BiOlwbkb.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/validate-DnfhytLa.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/mapIo-hqjnSpW2.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/mapBuild-DPS7W-RP.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/documentActions-vS3WmNvu.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/testMap-DYOLKJYN.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/sprites-DaCp0M3r.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/mapImage-D9T2rlHP.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/claims-B--8ZMBk.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/statistics-2EwuQRZW.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/find-Ciantw4T.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/archives-fV8YHhjS.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/install-A4jfJqfP.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/gameData-AEBP_7TZ.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/sprites-DI093gmY.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/fairness-CRqPXYk7.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/host-D07c9oTs.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/preload-CfzmZFrh.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/testTargets-a8LbmviB.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/chevron-right-ZOftT5as.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/updates-DqXb3pRE.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/updates-DLEwNrQv.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/useTerrainTools-CrnwvveK.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/recoveryCopier-BOtFf2Eq.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/updateAtoms-fbY4l91J.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/releaseNotes-CUUw4s7x.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/copy-BShJcM9F.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/eye-Dos8-phP.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/useCompare-B8DhfC_1.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/folder-open-CEz87LBi.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/play-ZHZP2Sp9.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/search-coXjDxr7.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/square-dashed-BTt0-ZR4.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/users-C3ntqi1O.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/zap-YIiQo5K0.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/linkAtoms-BbyXt0Lx.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/square-CSDrgBXa.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/plus-DVkD6nSt.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/sparkles-BTGqIYHI.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/trash-2-C5UzzLV9.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/useLocationTools-Chuqbnsg.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/useUnitAssets-B18bHckK.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/useTileset-DjbPbumX.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/puzzle-Cmw5HPST.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/starfield-xkRnsSnA.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/eraser-Be0TI5p3.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/useSpriteTools-DSTRXhxe.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/UnitPreview-DbQhxh9G.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/loader-circle-CmkxXSFW.js">
+    <link rel="modulepreload" crossorigin href="/nightly/assets/upload-B1HFGPgm.js">
+    <link rel="stylesheet" crossorigin href="/nightly/assets/src-Eivwl_oK.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- The worker in front of the hosted editor only adds its card tags to a page with
+         this id in it (scm-js/cloudflare-link-previews): renaming it stops the cards. -->
+    <div id="boot-splash" role="presentation">
+      <div class="card">
+        <div class="center">
+          <h1>scm<span>JS</span></h1>
+          <div class="sub">StarCraft · Brood War</div>
+        </div>
+        <div class="bottom">
+          <div class="log"><div>Initializing renderer</div></div>
+          <div class="bar"></div>
+          <div class="foot">
+            <span class="version">v0.20.1-nightly</span>
+            <span class="author">by Jeany</span>
+          </div>
+          <div class="skip">click to skip</div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
