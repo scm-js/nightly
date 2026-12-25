@@ -1,0 +1,1 @@
+export{t as GameDataBody,n as GameDataDialog}from"./GameDataDialog-Cf94MBBu.js";

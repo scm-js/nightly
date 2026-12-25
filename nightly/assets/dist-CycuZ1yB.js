@@ -1,0 +1,1 @@
+export{ut as renderMessage}from"./dist-Bwrdi6b6.js";
